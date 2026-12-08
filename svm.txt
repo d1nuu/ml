@@ -1,0 +1,42 @@
+
+# 1. IMPORT LIBRARIES
+import matplotlib.pyplot as plt
+from sklearn.datasets import fetch_openml
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score
+
+# 2. LOAD DATASET
+X, y = fetch_openml(
+    'Fashion-MNIST', version=1,
+    return_X_y=True, as_frame=False
+)
+
+# 3. SELECT AND NORMALIZE DATA
+X = X[:5000] / 255.0
+y = y[:5000].astype(int)
+
+# 4. SPLIT DATA
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# 5. DIFFERENT KERNELS
+kernels = ['linear', 'poly', 'rbf']
+results = []
+
+# 6. TRAIN AND TEST
+for kernel in kernels:
+    model = SVC(kernel=kernel)
+    model.fit(X_train, y_train)
+    pred = model.predict(X_test)
+    acc = accuracy_score(y_test, pred)
+    results.append(acc)
+    print(kernel, "Accuracy:", acc)
+
+# 7. VISUALIZATION
+plt.bar(kernels, results)
+plt.xlabel("SVM Kernels")
+plt.ylabel("Accuracy")
+plt.title("SVM Comparison")
+plt.show()
