@@ -1,0 +1,45 @@
+
+# 1. IMPORT LIBRARIES
+import matplotlib.pyplot as plt
+from sklearn.datasets import fetch_20newsgroups
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB, BernoulliNB
+from sklearn.metrics import accuracy_score
+
+# 2. LOAD DATASET
+X, y = fetch_20newsgroups(
+    subset='all',
+    remove=('headers', 'footers', 'quotes'),
+    return_X_y=True
+)
+
+# 3. CONVERT TEXT INTO NUMBERS
+vectorizer = CountVectorizer(max_features=5000)
+X = vectorizer.fit_transform(X)
+
+# 4. SPLIT DATA
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# 5. INITIALIZE MODELS
+models = {
+    'Multinomial NB': MultinomialNB(),
+    'Bernoulli NB': BernoulliNB()
+}
+
+# 6. TRAIN AND TEST
+results = []
+for name, model in models.items():
+    model.fit(X_train, y_train)
+    pred = model.predict(X_test)
+    acc = accuracy_score(y_test, pred)
+    results.append(acc)
+    print(name, "Accuracy:", acc)
+
+# 7. VISUALIZATION
+plt.bar(models.keys(), results)
+plt.xlabel("Naive Bayes Models")
+plt.ylabel("Accuracy")
+plt.show()
