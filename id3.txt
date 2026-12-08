@@ -1,0 +1,52 @@
+
+# 1. IMPORT LIBRARIES
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+
+# 2. LOAD DATASET
+data = pd.read_excel("Online Retail.xlsx")
+
+# 3. CLEAN DATA
+data = data.dropna(subset=['CustomerID'])
+data = data[(data.Quantity > 0) & (data.UnitPrice > 0)]
+
+# 4. CALCULATE SPENDING
+data['Total'] = data['Quantity'] * data['UnitPrice']
+
+customer = data.groupby('CustomerID').agg(
+    Spend=('Total', 'sum'),
+    Quantity=('Quantity', 'sum')
+).reset_index()
+
+# 5. CREATE SEGMENTS
+customer['Segment'] = pd.qcut(
+    customer['Spend'], 3,
+    labels=['Low', 'Medium', 'High']
+)
+
+# 6. FEATURES AND TARGET
+X = customer[['Quantity']]
+y = customer['Segment']
+
+# 7. SPLIT DATA
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# 8. TRAIN ID3-STYLE TREE
+model = DecisionTreeClassifier(
+    criterion='entropy', max_depth=3
+)
+model.fit(X_train, y_train)
+
+# 9. PREDICT AND EVALUATE
+pred = model.predict(X_test)
+print("Accuracy:", accuracy_score(y_test, pred))
+
+# 10. VISUALIZE
+plot_tree(model, feature_names=['Quantity'],
+          class_names=['Low', 'Medium', 'High'], filled=True)
+plt.show()
