@@ -1,0 +1,91 @@
+
+# 1. IMPORT LIBRARIES
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split, KFold, cross_val_score
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
+
+# 2. LOAD DATASET
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+# 3. SPLIT DATA
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# PART A: BOOTSTRAP RESAMPLING
+results = []
+
+for i in range(10):
+    index = np.random.choice(
+        len(X_train), len(X_train), replace=True
+    )
+
+    X_sample = X_train[index]
+    y_sample = y_train[index]
+
+    model = DecisionTreeClassifier(random_state=42)
+    model.fit(X_sample, y_sample)
+
+    pred = model.predict(X_test)
+    results.append(accuracy_score(y_test, pred))
+
+print("Bootstrap Average Accuracy:", np.mean(results))
+
+# PART B: K-FOLD CROSS VALIDATION
+model = DecisionTreeClassifier(random_state=42)
+
+kfold = KFold(n_splits=5, shuffle=True, random_state=42)
+
+scores = cross_val_score(model, X, y, cv=kfold)
+
+print("K-Fold Scores:", scores)
+print("Average Accuracy:", scores.mean())
+
+# PART C: ENSEMBLING
+ensemble = RandomForestClassifier(
+    n_estimators=10, random_state=42
+)
+
+ensemble.fit(X_train, y_train)
+pred = ensemble.predict(X_test)
+
+print("Ensemble Accuracy:", accuracy_score(y_test, pred))
+
+# PART D: BIAS-VARIANCE
+depths = [1, 2, 3, 5, 10]
+train_acc = []
+test_acc = []
+
+for depth in depths:
+    model = DecisionTreeClassifier(
+        max_depth=depth, random_state=42
+    )
+
+    model.fit(X_train, y_train)
+
+    train_acc.append(
+        accuracy_score(y_train, model.predict(X_train))
+    )
+
+    test_acc.append(
+        accuracy_score(y_test, model.predict(X_test))
+    )
+
+print("Training Accuracy:", train_acc)
+print("Testing Accuracy:", test_acc)
+
+# 4. VISUALIZATION
+plt.plot(depths, train_acc, marker='o', label='Training')
+plt.plot(depths, test_acc, marker='o', label='Testing')
+
+plt.xlabel("Tree Depth")
+plt.ylabel("Accuracy")
+plt.title("Bias-Variance Tradeoff")
+plt.legend()
+plt.show()
